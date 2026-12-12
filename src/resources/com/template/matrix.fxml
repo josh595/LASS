@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.matrix">
+   <left>
+      <fx:include fx:id="sidebar" source="Sidebar.fxml" />
+   </left>
+   <center>
+      <VBox alignment="CENTER" prefHeight="640.0" prefWidth="1013.0" BorderPane.alignment="CENTER">
+         <children>
+            <HBox fx:id="mControls" alignment="CENTER" prefHeight="121.0" prefWidth="1013.0" spacing="10.0" />
+            <VBox fx:id="display" alignment="CENTER_LEFT" prefHeight="140.0" prefWidth="500.0">
+               <children>
+                  <TextArea fx:id="inputDisplay" editable="false" prefHeight="140.0" prefWidth="500.0" promptText="Enter matrix expression" wrapText="true">
+                     <cursor>
+                        <Cursor fx:constant="CROSSHAIR" />
+                     </cursor>
+                     <font>
+                        <Font size="24.0" />
+                     </font>
+                  </TextArea>
+               </children></VBox>
+            <GridPane fx:id="keypad" alignment="CENTER" hgap="8.0" prefHeight="350.0" prefWidth="500.0" translateX="-6.0" translateY="43.0" vgap="8.0">
+              <columnConstraints>
+                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+              </columnConstraints>
+              <rowConstraints>
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+              </rowConstraints>
+               <children>
+                  <Button fx:id="column" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#symbolInput" text="," GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                  <Button fx:id="close" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#symbolInput" text="}" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                  <Button fx:id="divide" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#operatorInput" text="/" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                  <Button fx:id="del" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#deleteInput" prefWidth="0.0" text="DEL" GridPane.columnIndex="3" />
+                  <Button fx:id="btn7" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#numberInput" text="7" GridPane.rowIndex="2" />
+                  <Button fx:id="btn8" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#numberInput" text="8" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  <Button fx:id="btn9" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#numberInput" text="9" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                  <Button fx:id="multiply" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#operatorInput" text="x" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+                  <Button fx:id="btn4" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#numberInput" text="4" GridPane.rowIndex="3" />
+                  <Button fx:id="btn5" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#numberInput" text="5" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                  <Button fx:id="btn6" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#numberInput" text="6" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+                  <Button fx:id="subtract" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#operatorInput" text="-" GridPane.columnIndex="3" GridPane.rowIndex="3" />
+                  <Button fx:id="btn1" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#numberInput" text="1" GridPane.rowIndex="4" />
+                  <Button fx:id="btn2" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#numberInput" text="2" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                  <Button fx:id="btn3" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#numberInput" text="3" GridPane.columnIndex="2" GridPane.rowIndex="4" />
+                  <Button fx:id="addition" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#operatorInput" text="+" GridPane.columnIndex="3" GridPane.rowIndex="4" />
+                  <Button fx:id="decimal" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#symbolInput" text="." GridPane.rowIndex="5" />
+                  <Button fx:id="btn0" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#numberInput" text="0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                  <Button fx:id="transpose" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#transposeInput" text="T" GridPane.columnIndex="2" GridPane.rowIndex="5" />
+                  <Button fx:id="equal" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#calculate" text="=" GridPane.columnIndex="3" GridPane.rowIndex="5" />
+                  <Button fx:id="open" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#symbolInput" text="{" GridPane.rowIndex="1" />
+                  <Button fx:id="cancel" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#clearInput" text="C" GridPane.columnIndex="2" />
+                  <Button fx:id="row" contentDisplay="RIGHT" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#symbolInput" text=";" GridPane.columnIndex="1" />
+               </children>
+            </GridPane>
+         </children>
+      </VBox>
+   </center>
+</BorderPane>
