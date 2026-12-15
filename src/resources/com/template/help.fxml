@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="700.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1">
+   <left>
+      <fx:include source="Sidebar.fxml" />
+   </left>
+   <center>
+      <ScrollPane fitToWidth="true" translateY="-17.0">
+         <VBox spacing="10.0" style="-fx-font-size: 15px;">
+            <padding><Insets bottom="30.0" left="40.0" right="40.0" top="30.0" /></padding>
+
+            <Label prefHeight="40.0" prefWidth="509.0" style="-fx-font-size: 28px; -fx-font-weight: bold;" text="How to use the Linear Calculator" />
+
+            <Label style="-fx-font-size: 19px; -fx-font-weight: bold;" text="Enter a matrix" />
+            <Label alignment="TOP_LEFT" prefHeight="273.0" prefWidth="918.0" text="When Using a Matrix it must be Start with &quot;{&quot; and End with &quot;}&quot; and use a comma between values&#10;For 2d Use Semicolon between rows&#10;Example and Point of View in 1d:&#10;Input: {1,2,3,4}&#10;Output: [ 1 2 3 4 ]&#10;&#10;Example and Point of View in 2d: &#10;Input:{1, 2, 3; 4, 5, 6} is a 2x2 matrix with rows 1 2 and 3 4.&#10;Output:&#10;___         ___&#10;|    1  2  3   |&#10;|    4  5  6   |&#10;‾‾‾         ‾‾‾&#10;" wrapText="true" />
+
+            <Label style="-fx-font-size: 19px; -fx-font-weight: bold;" text="Matrices screen" />
+            <Label prefHeight="173.0" prefWidth="918.0" text="Type the first matrix, press an operation, type the second matrix, then press =.&#10;&#10;Add:  {1,2;3,4} + {5,6;7,8}  gives  {6,8;10,12}&#10;Subtract:  {5,6;7,8} - {1,2;3,4}  gives  {4,4;4,4}&#10;Multiply:  {1,2;3,4} x {5,6;7,8}  gives  {19,22;43,50}&#10;Divide:  {1,2;3,4} / {5,6;7,8}  gives  {3,-2;2,-1}&#10;Scalar:  2{1,2;3,4}  gives  {2,4;6,8}&#10;Transpose:  press T after a matrix. After {-1,3,2}T, press C to start again." wrapText="true" />
+
+            <Label style="-fx-font-size: 19px; -fx-font-weight: bold;" text="3. Size rules" />
+            <Label prefHeight="89.0" prefWidth="630.0" text="Addition and subtraction need matrices of the same size.&#10;Multiplication needs the columns of the first to equal the rows of the second.&#10;Division needs a square second matrix that has an inverse and matches the columns of the first.&#10;For +, - and T only, a missing value in a row counts as 0." wrapText="true" />
+
+            <Label style="-fx-font-size: 19px; -fx-font-weight: bold;" text="4. Elimination and RREF screen" />
+            <Label prefHeight="0.0" prefWidth="557.0" text="Enter one matrix and press =. The RREF and each row operation appear on the right.&#10;Example: {2,1,-1,8;-3,-1,2,-11;-2,1,2,-3} gives {1,0,0,2;0,1,0,3;0,0,1,-1},&#10;so x = 2, y = 3 and z = -1." wrapText="true" />
+
+            <Label style="-fx-font-size: 19px; -fx-font-weight: bold;" text="5. Buttons" />
+            <Label text="C clears the screen. DEL removes the last character. = calculates the answer." wrapText="true" />
+         </VBox>
+      </ScrollPane>
+   </center>
+</BorderPane>
