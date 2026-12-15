@@ -1,13 +1,83 @@
 package operation;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.regex.Pattern;
+
 public class MatrixOperations {
 
-    public static double[][] parseMatrix(String input) {
-        return parseMatrix(input, false);
+    private static final Pattern NUMBER =
+            Pattern.compile("[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?");
+
+    public static double parseNumber(String text) {
+        text = text.trim().replaceFirst("^([+-])\\s+", "$1");
+        if (!NUMBER.matcher(text).matches()) {
+            throw new NumberFormatException(text);
+        }
+        return Double.parseDouble(text);
     }
 
-    // fillMissing: a short row is completed with zeros
-    public static double[][] parseMatrix(String input, boolean fillMissing) {
+    public static double parseEntry(String raw) {
+        String text = raw.trim().replaceFirst("^([+-])\\s+", "$1");
+        if (text.isEmpty()) {
+            throw new IllegalArgumentException("Matrix contains an empty value.");
+        }
+        double value;
+        try {
+            int slash = text.indexOf('/');
+            if (slash >= 0) {
+                double top = parseNumber(text.substring(0, slash));
+                double bottom = parseNumber(text.substring(slash + 1));
+                if (bottom == 0) {
+                    throw new IllegalArgumentException(
+                            "Cannot divide by zero in the entry \"" + text + "\"."
+                    );
+                }
+                value = top / bottom;
+            } else {
+                value = parseNumber(text);
+            }
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "Can't read \"" + text + "\". "
+                            + "Entries must be numbers such as 3, -0.5 or 1/2."
+            );
+        }
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException(
+                    "Matrix values must be finite numbers."
+            );
+        }
+        return value;
+    }
+
+    public static String bracketMatrix(double[][] matrix) {
+        int cols = matrix[0].length;
+        String[][] cells = new String[matrix.length][cols];
+        int[] width = new int[cols];
+
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < cols; j++) {
+                cells[i][j] = formatNumber(matrix[i][j]);
+                width[j] = Math.max(width[j], cells[i][j].length());
+            }
+        }
+
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < matrix.length; i++) {
+            if (i > 0) result.append("\n");
+            result.append("[");
+            for (int j = 0; j < cols; j++) {
+                if (j > 0) result.append(" ");
+                result.append(" ".repeat(width[j] - cells[i][j].length()))
+                        .append(cells[i][j]);
+            }
+            result.append("]");
+        }
+        return result.toString();
+    }
+
+    public static double[][] parseMatrix(String input) {
         input = input.trim();
         if (!input.startsWith("{") || !input.endsWith("}")) {
             throw new IllegalArgumentException(
@@ -23,33 +93,17 @@ public class MatrixOperations {
         String[] rows = input.split(";", -1);
         int rowCount = rows.length;
         int columnCount = rows[0].split(",", -1).length;
-        if (fillMissing) {
-            for (String row : rows) {
-                columnCount = Math.max(columnCount, row.split(",", -1).length);
-            }
-        }
 
         double[][] matrix = new double[rowCount][columnCount];
         for (int i = 0; i < rowCount; i++) {
             String[] values = rows[i].split(",", -1);
-            if (!fillMissing && values.length != columnCount) {
+            if (values.length != columnCount) {
                 throw new IllegalArgumentException(
                         "All rows must have the same number of columns."
                 );
             }
             for (int j = 0; j < values.length; j++) {
-                String value = values[j].trim().replaceFirst("^([+-])\\s+", "$1");
-                if (value.isEmpty()) {
-                    throw new IllegalArgumentException(
-                            "Matrix contains an empty value."
-                    );
-                }
-                matrix[i][j] = Double.parseDouble(value);
-                if (!Double.isFinite(matrix[i][j])) {
-                    throw new IllegalArgumentException(
-                            "Matrix values must be finite numbers."
-                    );
-                }
+                matrix[i][j] = parseEntry(values[j]);
             }
         }
         return matrix;
@@ -106,16 +160,6 @@ public class MatrixOperations {
         return result;
     }
 
-    public static double[][] scalarAddition(double scalar, double[][] A) {
-        double[][] result = new double[A.length][A[0].length];
-        for (int i = 0; i < A.length; i++) {
-            for (int j = 0; j < A[0].length; j++) {
-                result[i][j] = scalar + A[i][j];
-            }
-        }
-        return result;
-    }
-
     public static double[][] transpose(double[][] A) {
         double[][] result = new double[A[0].length][A.length];
         for (int i = 0; i < A.length; i++) {
@@ -154,7 +198,6 @@ public class MatrixOperations {
         return result;
     }
 
-    // Gauss-Jordan on [M | identity]
     private static double[][] inverse(double[][] M) {
         int n = M.length;
         double[][] a = new double[n][2 * n];
@@ -213,21 +256,13 @@ public class MatrixOperations {
     }
 
     public static String formatNumber(double v) {
-        return java.math.BigDecimal.valueOf(v).stripTrailingZeros().toPlainString();
-    }
-
-    public static String bracketMatrix(double[][] matrix) {
-        StringBuilder result = new StringBuilder();
-        for (int i = 0; i < matrix.length; i++) {
-            if (i > 0) result.append("\n");
-            result.append("[");
-            for (int j = 0; j < matrix[i].length; j++) {
-                if (j > 0) result.append(" ");
-                result.append(formatNumber(matrix[i][j]));
-            }
-            result.append("]");
+        if (!Double.isFinite(v)) {
+            throw new IllegalArgumentException("The result is too large to display.");
         }
-        return result.toString();
+        return BigDecimal.valueOf(v)
+                .setScale(10, RoundingMode.HALF_UP)
+                .stripTrailingZeros()
+                .toPlainString();
     }
 
     public static String displayMatrix(double[][] matrix) {

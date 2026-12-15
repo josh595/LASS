@@ -3,7 +3,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 public class RREFOperation {
-
     private static final double ZERO = 1e-10;
     public static double[][] reduce(double[][] A) {
         return reduce(A, new StringBuilder());

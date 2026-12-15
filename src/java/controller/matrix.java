@@ -1,24 +1,19 @@
 package controller;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.event.ActionEvent;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.application.Platform;
 import operation.MatrixOperations;
-import operation.RREFOperation;
 
 public class matrix {
     @FXML private TextArea inputDisplay;
-    private String op = "";
-
-    private boolean fillMissing;
-    private String transposeText; // the two-part answer on screen
-
-    private boolean isLocked() {
-        return inputDisplay.getText().equals(transposeText);
-    }
-
+    private static boolean showingResult;
+    private static String savedText = "";
     private static class Value {
         final double scalar;
         final double[][] matrix;
@@ -36,52 +31,125 @@ public class matrix {
         }
     }
 
-    @FXML private void numberInput(ActionEvent event) {
-        if (isLocked()) return;
-        Button button = (Button) event.getSource();
-        inputDisplay.appendText(button.getText());
+    @FXML private void initialize() {
+        inputDisplay.setEditable(true);
+        inputDisplay.setText(savedText);
         inputDisplay.positionCaret(inputDisplay.getLength());
+        inputDisplay.textProperty().addListener(
+                (observable, oldText, newText) -> savedText = newText
+        );
+        inputDisplay.addEventFilter(KeyEvent.KEY_PRESSED, this::keyPressed);
+        inputDisplay.addEventFilter(KeyEvent.KEY_TYPED, this::keyTyped);
+
+        Platform.runLater(() -> {
+            inputDisplay.requestFocus();
+            inputDisplay.positionCaret(inputDisplay.getLength());
+            inputDisplay.getScene().getRoot().lookupAll(".button").forEach(node -> node.setFocusTraversable(false));
+            inputDisplay.getScene().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                if(!inputDisplay.isFocused()){
+                    inputDisplay.requestFocus();
+                    inputDisplay.positionCaret(inputDisplay.getLength());
+                }
+            });
+        });
+    }
+
+    private void keyPressed(KeyEvent event) {
+        if (event.getCode() == KeyCode.ENTER) {
+            event.consume();
+            calculate(null);
+        } else if (showingResult && event.isShortcutDown()
+                && event.getCode() == KeyCode.V) {
+            startNewProblemIfNeeded();
+        }
+    }
+
+    private void keyTyped(KeyEvent event) {
+        String typed = event.getCharacter();
+        if (typed.isEmpty() || Character.isISOControl(typed.charAt(0))) {
+            if (typed.equals("\r") || typed.equals("\n")) {
+                event.consume();
+            }
+            return;
+        }
+
+        char c = typed.charAt(0);
+        if(Character.isLetter(c) && "xxT".indexOf(c) < 0){
+            event.consume();
+            return;
+        }
+
+        if (showingResult) {
+            if ("+-xX*/×T".indexOf(typed.charAt(0)) < 0) {
+                inputDisplay.clear();
+            }
+            showingResult = false;
+        }
+    }
+
+    private void startNewProblemIfNeeded() {
+        if (showingResult) {
+            inputDisplay.clear();
+            showingResult = false;
+        }
+    }
+
+    private void append(String text) {
+        inputDisplay.appendText(text);
+        inputDisplay.positionCaret(inputDisplay.getLength());
+    }
+
+    @FXML private void numberInput(ActionEvent event) {
+        startNewProblemIfNeeded();
+        append(((Button) event.getSource()).getText());
     }
 
     @FXML private void symbolInput(ActionEvent event) {
-        if (isLocked()) return;
-        Button button = (Button) event.getSource();
-        inputDisplay.appendText(button.getText());
-        inputDisplay.positionCaret(inputDisplay.getLength());
+        startNewProblemIfNeeded();
+        append(((Button) event.getSource()).getText());
     }
 
     @FXML private void operatorInput(ActionEvent event) {
-        if (isLocked()) return;
-        Button button = (Button) event.getSource();
-        String operator = button.getText();
-        inputDisplay.appendText(" " + operator + " ");
-        inputDisplay.positionCaret(inputDisplay.getLength());
+        showingResult = false;
+        String operator = ((Button) event.getSource()).getText();
+        boolean isSign = operator.equals("-") || operator.equals("+");
+        if (isSign && !endsWithOperand(inputDisplay.getText())) {
+            append(operator);
+        } else {
+            append(" " + operator + " ");
+        }
+    }
+
+    private boolean endsWithOperand(String text) {
+        text = text.trim();
+        if (text.isEmpty()) {
+            return false;
+        }
+        char last = text.charAt(text.length() - 1);
+        return Character.isDigit(last) || last == '.' || last == '}' || last == 'T';
     }
 
     @FXML private void transposeInput(ActionEvent event) {
-        if (isLocked()) return;
-        inputDisplay.appendText("T");
-        inputDisplay.positionCaret(inputDisplay.getLength());
+        showingResult = false;
+        append("T");
     }
 
     @FXML private void clearInput(ActionEvent event) {
         inputDisplay.clear();
-        op = "";
+        showingResult = false;
     }
 
     @FXML private void deleteInput(ActionEvent event) {
-        if (isLocked()) return;
+        showingResult = false;
         String current = inputDisplay.getText();
-        if (!current.isEmpty()) {
-            inputDisplay.deleteText(
-                    current.length() - 1,
-                    current.length()
-            );
+        if (current.isEmpty()) {
+            return;
         }
+        int remove = current.matches("(?s).* [-+x×*/] $") ? 3 : 1;
+        inputDisplay.deleteText(current.length() - remove, current.length());
     }
 
     @FXML private void calculate(ActionEvent event) {
-        if (isLocked()) return;
         try {
             String expression = inputDisplay.getText().trim();
             if (expression.isEmpty()) {
@@ -89,8 +157,8 @@ public class matrix {
                         "Please enter a matrix expression."
                 );
             }
-            if (expression.matches("\\{[^{}]*\\}\\s*T")) {
-                showTranspose(expression);
+            if (expression.matches("(?s)\\{[^{}]*\\}\\s*T+")) {
+                showTransposeResult(expression);
             } else {
                 showResult(evaluate(expression));
             }
@@ -103,38 +171,16 @@ public class matrix {
         }
     }
 
-    @FXML private void rrefInput(ActionEvent event) {
-        if (isLocked()) return;
-        try {
-            Value value = evaluate(inputDisplay.getText().trim());
-            if (!value.isMatrix()) {
-                throw new IllegalArgumentException("RREF needs a matrix.");
-            }
-            showResult(new Value(RREFOperation.reduce(value.matrix)));
-        } catch (NumberFormatException e) {
-            showError("Invalid number.");
-        } catch (IllegalArgumentException e) {
-            showError(e.getMessage());
-        }
-    }
-
     private void showError(String message) {
-        new Alert(Alert.AlertType.ERROR, message).showAndWait();
+        inputDisplay.setText(message);
+        inputDisplay.positionCaret(inputDisplay.getLength());
+        showingResult = true;
     }
 
-    private void showTranspose(String expression) {
-        double[][] original = MatrixOperations.parseMatrix(
-                expression.substring(0, expression.length() - 1), true
-        );
-        double[][] transposed = MatrixOperations.transpose(original);
-
-        inputDisplay.setText(
-                "1. " + MatrixOperations.displayMatrix(original)
-                        + "\n\n2. "
-                        + MatrixOperations.bracketMatrix(transposed)
-                        .replace("\n", "\n    ")
-        );
-        transposeText = inputDisplay.getText();
+    private void showTransposeResult(String expression) {
+        double[][] result = parseMatrixOperand(expression); // strips the T's and transposes
+        inputDisplay.setText(MatrixOperations.bracketMatrix(result));
+        showingResult = true;
     }
 
     private Value evaluate(String expression) {
@@ -151,7 +197,6 @@ public class matrix {
             if (character == '{') {
                 depth++;
             }
-
             if (character == '}') {
                 depth--;
             }
@@ -161,7 +206,11 @@ public class matrix {
                             (character == '+' || character == '-') &&
                             isBinarySign(expression, i));
             if (splitHere) {
-                Value term = evaluateTerm(expression.substring(start, i));
+                String termText = expression.substring(start, i);
+                if (total != null) {
+                    rejectDoubledPlus(termText);
+                }
+                Value term = evaluateTerm(termText);
                 if (total == null) {
                     total = term;
                 } else if (sign == '+') {
@@ -177,7 +226,6 @@ public class matrix {
     }
 
     private Value evaluateTerm(String term) {
-
         Value result = null;
         char operator = '*';
         int depth = 0;
@@ -196,7 +244,11 @@ public class matrix {
                     (depth == 0 &&
                             (character == '×' || character == '*' || character == '/'))) {
 
-                Value factor = parseFactor(term.substring(start, i));
+                String factorText = term.substring(start, i);
+                if (result != null) {
+                    rejectDoubledPlus(factorText);
+                }
+                Value factor = parseFactor(factorText);
 
                 if (result == null) {
                     result = factor;
@@ -211,6 +263,14 @@ public class matrix {
             }
         }
         return result;
+    }
+
+    private void rejectDoubledPlus(String textAfterOperator) {
+        if (textAfterOperator.trim().startsWith("+")) {
+            throw new IllegalArgumentException(
+                    "Two operators in a row. Remove the extra \"+\"."
+            );
+        }
     }
 
     private Value parseFactor(String text) {
@@ -235,7 +295,7 @@ public class matrix {
         } else {
             double number;
             try {
-                number = Double.parseDouble(text);
+                number = MatrixOperations.parseNumber(text);
             } catch (NumberFormatException e) {
                 throw new IllegalArgumentException(
                         "Can't read \"" + text + "\". "
@@ -255,16 +315,16 @@ public class matrix {
         return negative ? multiply(new Value(-1), value) : value;
     }
 
-    private double[][] parseMatrixOperand(String text) {        text = text.trim();
-        if (text.endsWith("T")) {
-            String matrixText = text.substring(
-                    0, text.length() - 1
-            ).trim();
-            return MatrixOperations.transpose(
-                    MatrixOperations.parseMatrix(matrixText, fillMissing)
-            );
+
+    private double[][] parseMatrixOperand(String text) {
+        text = text.trim();
+        int transposes = 0;
+        while (text.endsWith("T")) {
+            text = text.substring(0, text.length() - 1).trim();
+            transposes++;
         }
-        return MatrixOperations.parseMatrix(text, fillMissing);
+        double[][] parsed = MatrixOperations.parseMatrix(text);
+        return transposes % 2 == 1 ? MatrixOperations.transpose(parsed) : parsed;
     }
 
     private String addImplicitMultiplication(String expression) {
@@ -285,7 +345,6 @@ public class matrix {
                     previous != '*' &&
                     previous != '/';
         }
-
         return false;
     }
 
@@ -330,16 +389,9 @@ public class matrix {
         if (!a.isMatrix() && !b.isMatrix()) {
             return new Value(a.scalar + b.scalar);
         }
-
-        if (!a.isMatrix()) {
-            return new Value(
-                    MatrixOperations.scalarAddition(a.scalar, b.matrix)
-            );
-        }
-
-        if (!b.isMatrix()) {
-            return new Value(
-                    MatrixOperations.scalarAddition(b.scalar, a.matrix)
+        if (!a.isMatrix() || !b.isMatrix()) {
+            throw new IllegalArgumentException(
+                    "Cannot add a number and a matrix. Both must be matrices of the same size."
             );
         }
         return new Value(MatrixOperations.addition(a.matrix, b.matrix));
@@ -349,18 +401,9 @@ public class matrix {
         if (!a.isMatrix() && !b.isMatrix()) {
             return new Value(a.scalar - b.scalar);
         }
-
-        if (!a.isMatrix()) {
-            return new Value(
-                    MatrixOperations.scalarAddition(
-                            a.scalar,
-                            MatrixOperations.scalarMultiplication(-1, b.matrix)
-                    )
-            );
-        }
-        if (!b.isMatrix()) {
-            return new Value(
-                    MatrixOperations.scalarAddition(-b.scalar, a.matrix)
+        if (!a.isMatrix() || !b.isMatrix()) {
+            throw new IllegalArgumentException(
+                    "Cannot subtract a number and a matrix. Both must be matrices of the same size."
             );
         }
         return new Value(MatrixOperations.subtraction(a.matrix, b.matrix));
@@ -370,5 +413,6 @@ public class matrix {
         inputDisplay.setText(result.isMatrix()
                 ? MatrixOperations.displayMatrix(result.matrix)
                 : MatrixOperations.formatNumber(result.scalar));
+        showingResult = true;
     }
 }
