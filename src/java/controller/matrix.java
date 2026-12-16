@@ -13,6 +13,7 @@ import operation.MatrixOperations;
 public class matrix {
     @FXML private TextArea inputDisplay;
     private static boolean showingResult;
+    private static boolean showingError;
     private static String savedText = "";
     private static class Value {
         final double scalar;
@@ -32,7 +33,7 @@ public class matrix {
     }
 
     @FXML private void initialize() {
-        inputDisplay.setEditable(true);
+        inputDisplay.setEditable(!showingError);
         inputDisplay.setText(savedText);
         inputDisplay.positionCaret(inputDisplay.getLength());
         inputDisplay.textProperty().addListener(
@@ -55,6 +56,17 @@ public class matrix {
     }
 
     private void keyPressed(KeyEvent event) {
+        if (showingError) {
+            KeyCode code = event.getCode();
+            if (code == KeyCode.BACK_SPACE || code == KeyCode.DELETE) {
+                clearInput(null);
+            }
+            // allow copying the message, block everything else
+            if (!(event.isShortcutDown() && code == KeyCode.C)) {
+                event.consume();
+            }
+            return;
+        }
         if (event.getCode() == KeyCode.ENTER) {
             event.consume();
             calculate(null);
@@ -65,6 +77,10 @@ public class matrix {
     }
 
     private void keyTyped(KeyEvent event) {
+        if (showingError) {
+            event.consume();
+            return;
+        }
         String typed = event.getCharacter();
         if (typed.isEmpty() || Character.isISOControl(typed.charAt(0))) {
             if (typed.equals("\r") || typed.equals("\n")) {
@@ -74,7 +90,7 @@ public class matrix {
         }
 
         char c = typed.charAt(0);
-        if(Character.isLetter(c) && "xxT".indexOf(c) < 0){
+        if(Character.isLetter(c) && "xXT".indexOf(c) < 0){
             event.consume();
             return;
         }
@@ -100,16 +116,19 @@ public class matrix {
     }
 
     @FXML private void numberInput(ActionEvent event) {
+        if (showingError) return;
         startNewProblemIfNeeded();
         append(((Button) event.getSource()).getText());
     }
 
     @FXML private void symbolInput(ActionEvent event) {
+        if (showingError) return;
         startNewProblemIfNeeded();
         append(((Button) event.getSource()).getText());
     }
 
     @FXML private void operatorInput(ActionEvent event) {
+        if (showingError) return;
         showingResult = false;
         String operator = ((Button) event.getSource()).getText();
         boolean isSign = operator.equals("-") || operator.equals("+");
@@ -130,16 +149,23 @@ public class matrix {
     }
 
     @FXML private void transposeInput(ActionEvent event) {
+        if (showingError) return;
         showingResult = false;
         append("T");
     }
 
     @FXML private void clearInput(ActionEvent event) {
+        inputDisplay.setEditable(true);
         inputDisplay.clear();
         showingResult = false;
+        showingError = false;
     }
 
     @FXML private void deleteInput(ActionEvent event) {
+        if(showingError){
+            clearInput(null);
+            return;
+        }
         showingResult = false;
         String current = inputDisplay.getText();
         if (current.isEmpty()) {
@@ -150,6 +176,7 @@ public class matrix {
     }
 
     @FXML private void calculate(ActionEvent event) {
+        if (showingError) return;
         try {
             String expression = inputDisplay.getText().trim();
             if (expression.isEmpty()) {
@@ -174,7 +201,9 @@ public class matrix {
     private void showError(String message) {
         inputDisplay.setText(message);
         inputDisplay.positionCaret(inputDisplay.getLength());
-        showingResult = true;
+        inputDisplay.setEditable(true);
+        showingResult = false;
+        showingError=true;
     }
 
     private void showTransposeResult(String expression) {
@@ -328,7 +357,7 @@ public class matrix {
     }
 
     private String addImplicitMultiplication(String expression) {
-        expression = expression.replace('x', '*').replace('X', '*');
+        expression = expression.replace('x', '*').replace('X', '*').replace('×', '*');
         expression = expression.replaceAll("([0-9.])\\s*\\{", "$1 * {");
         expression = expression.replaceAll("([}T])\\s*([0-9.{])", "$1 * $2");
         return expression;
@@ -349,7 +378,7 @@ public class matrix {
     }
 
     private Value multiply(Value a, Value b) {
-        if (!a.isMatrix() && !b.isMatrix()) {
+        if(!a.isMatrix() && !b.isMatrix()) {
             return new Value(a.scalar * b.scalar);
         }
         if (!a.isMatrix()) {
