@@ -68,7 +68,10 @@
                </children>
             </GridPane>
          </VBox>
-         <TextArea fx:id="output" editable="false" maxHeight="600.0" prefHeight="600.0" prefWidth="440.0" promptText="The answer and steps appear here" style="-fx-font-family: monospace;" />
+         <TextArea fx:id="output" editable="false" maxHeight="600.0" prefHeight="600.0" prefWidth="440.0" promptText="The answer and steps appear here" style="-fx-font-family: monospace;">
+            <font>
+               <Font size="16.0" />
+            </font></TextArea>
       </HBox>
    </center>
 </BorderPane>

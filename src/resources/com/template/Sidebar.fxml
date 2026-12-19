@@ -5,24 +5,24 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox fx:id="sidebar" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="187.0" spacing="5.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.Sidebar">
+<VBox fx:id="sidebar" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="187.0" spacing="5.0" style="-fx-border-color: #d1d5db; -fx-border-width: 2;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.Sidebar">
    <children>
-      <Button fx:id="close" mnemonicParsing="false" onAction="#closeButton" prefHeight="37.0" prefWidth="44.0" text="≡" textOverrun="CENTER_ELLIPSIS" />
-      <VBox fx:id="menuItems" prefHeight="348.0" prefWidth="187.0" spacing="5.0">
+      <Button fx:id="close" mnemonicParsing="false" onAction="#closeButton" prefHeight="37.0" prefWidth="40.0" text="≡" textOverrun="CENTER_ELLIPSIS" />
+      <VBox fx:id="menuItems" prefHeight="348.0" prefWidth="183.0" spacing="5.0">
          <children>
-            <Button fx:id="matrix" alignment="CENTER" mnemonicParsing="false" onAction="#homeMatrix" prefHeight="50.0" prefWidth="187.0" style="-fx-background-color: transparent;" text="Matrices" textAlignment="JUSTIFY">
+            <Button fx:id="matrix" alignment="CENTER" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#homeMatrix" prefHeight="50.0" prefWidth="183.0" style="-fx-background-color: transparent;" text="Matrices" textAlignment="JUSTIFY">
                <font>
                   <Font size="14.0" />
                </font>
             </Button>
-            <Button fx:id="ellimination" alignment="CENTER" mnemonicParsing="false" onAction="#homeElimination" prefHeight="50.0" prefWidth="200.0" style="-fx-background-color: transparent;" text="Elimination &amp; RREF" textAlignment="JUSTIFY">
+            <Button fx:id="ellimination" alignment="CENTER" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#homeElimination" prefHeight="57.0" prefWidth="183.0" style="-fx-background-color: transparent;" text="Elimination &amp; RREF" textAlignment="JUSTIFY" translateY="-5.0">
                <font>
                   <Font size="14.0" />
                </font>
             </Button>
          </children>
       </VBox>
-      <Hyperlink fx:id="helpSetting" alignment="CENTER" contentDisplay="CENTER" lineSpacing="10.0" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" onAction="#openHelp" prefHeight="52.0" prefWidth="187.0" style="-fx-background-color: transparent;" text="Help" textAlignment="CENTER" translateY="255.0">
+      <Hyperlink fx:id="helpSetting" alignment="CENTER" contentDisplay="CENTER" lineSpacing="10.0" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" onAction="#openHelp" prefHeight="52.0" prefWidth="183.0" style="-fx-background-color: transparent;" text="Help" textAlignment="CENTER" translateY="255.0">
          <font>
             <Font size="18.0" />
          </font>

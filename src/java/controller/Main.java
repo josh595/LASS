@@ -5,6 +5,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 
@@ -15,6 +16,8 @@ public class Main extends Application
     {
         FXMLLoader loader = new FXMLLoader(Main.class.getResource("/com/template/help.fxml"));
         Scene scene = new Scene(loader.load(),1200,700);
+        stage.getIcons().add(new Image("model/logo.jpg"));
+
 
         stage.setResizable(false);
         stage.setTitle("Linear Algebra Simulation System");
